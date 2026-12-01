@@ -1,41 +1,53 @@
 services:
   db:
     image: mariadb:10.11
-    stdin_open: true
-    tty: true
-    networks:
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks: 
       int_net:
         ipv4_address: 172.20.0.10
+
   target:
     build: ./target
-    image: labwordpress-attacker:latest
-    stdin_open: true
-    tty: true
-    networks:
-      int_net:
-        ipv4_address: 172.20.0.20
-      ext_net:
-        ipv4_address: 172.10.0.20
+    ports:
+      - "${WP_PORT}:80"
+    environment:
+      WORDPRESS_DB_HOST: ${DB_HOST}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_DB_NAME: ${DB_NAME}
     depends_on:
       - db
+    volumes: 
+      - target_data:/var/www/html
+    networks: 
+      ext_net:
+        ipv4_address: 172.10.0.20
+      int_net:
+        ipv4_address: 172.20.0.20
+
   attacker:
     build: ./attacker
-    image: labwordpress-attacker:latest
-    stdin_open: true
-    tty: true
-    networks:
+    networks: 
       ext_net:
         ipv4_address: 172.10.0.10
+
 networks:
+  ext_net:
+    ipam:
+      config:
+        - subnet: 172.10.0.0/24
   int_net:
     internal: true
     ipam:
       config:
         - subnet: 172.20.0.0/24
-  ext_net:
-    ipam:
-      config:
-        - subnet: 172.10.0.0/24
+
 volumes:
-  db_data: null
-  target_data: null
+  db_data:
+  target_data:
