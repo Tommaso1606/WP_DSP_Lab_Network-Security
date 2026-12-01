@@ -1,0 +1,41 @@
+services:
+  db:
+    image: mariadb:10.11
+    stdin_open: true
+    tty: true
+    networks:
+      int_net:
+        ipv4_address: 172.20.0.10
+  target:
+    build: ./target
+    image: labwordpress-attacker:latest
+    stdin_open: true
+    tty: true
+    networks:
+      int_net:
+        ipv4_address: 172.20.0.20
+      ext_net:
+        ipv4_address: 172.10.0.20
+    depends_on:
+      - db
+  attacker:
+    build: ./attacker
+    image: labwordpress-attacker:latest
+    stdin_open: true
+    tty: true
+    networks:
+      ext_net:
+        ipv4_address: 172.10.0.10
+networks:
+  int_net:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
+  ext_net:
+    ipam:
+      config:
+        - subnet: 172.10.0.0/24
+volumes:
+  db_data: null
+  target_data: null
