@@ -9,6 +9,7 @@ RUN apt-get update && \
     ffuf \
     hydra \
     html2text \
+    netcat-openbsd \
     iputils-ping && \
     rm -rf /var/lib/apt/lists/*
 

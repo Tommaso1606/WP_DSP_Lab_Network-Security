@@ -8,6 +8,13 @@
     cd /var/www/html
     
     echo "Avvio setup del sistema..."
+
+    # Disabilita gli aggiornamenti automatici del core
+    if ! grep -q "WP_AUTO_UPDATE_CORE" wp-config.php 2>/dev/null; then
+        wp config set WP_AUTO_UPDATE_CORE false --raw
+        echo "Aggiornamenti automatici del core disabilitati."
+    fi
+
     echo "Attesa della connessione a MySQL..."
     
     # Ciclo ottimizzato: continua finché wp db check restituisce errore
